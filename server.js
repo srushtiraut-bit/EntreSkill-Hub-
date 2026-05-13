@@ -10,9 +10,13 @@ connectDB();
 
 // ── Core Middleware ─────────────────────────────────────────
 app.use(cors({
-  origin: '*',
-  credentials: false,
-}))
+  origin: [
+    'http://localhost:3000',
+    'https://entreskill-hub.vercel.app',
+    /\.vercel\.app$/,
+  ],
+  credentials: true,
+}));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -57,3 +61,13 @@ app.listen(PORT, () => {
   console.log(`🚀 Server running on http://localhost:${PORT}`);
   console.log(`📦 Environment: ${process.env.NODE_ENV}`);
 });
+
+// keep alive ping every 14 minutes
+if (process.env.NODE_ENV === 'production') {
+  setInterval(async () => {
+    try {
+      const https = require('https')
+      https.get('https://entreskill-hub-j62w.onrender.com/api/health')
+    } catch (e) {}
+  }, 14 * 60 * 1000)
+}
